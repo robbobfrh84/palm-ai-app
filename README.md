@@ -10,8 +10,7 @@ An application built using the ~~PaLM API~~ (Update to Gemini API), the App is a
 
 ##### Live Links 🎙️
 
-- Front-end Web Application: [colorai.farm](https://colorai.farm)
-  - Re-routed from: https://robbobfrh84.github.io/palm-ai-app/
+- Front-end Web Application: [https://robbobfrh84.github.io/palm-ai-app/](https://robbobfrh84.github.io/palm-ai-app/)
 - Server: https://gemini-api-437519.wl.r.appspot.com/
 
 ##### Where Code is Hosted 🍦

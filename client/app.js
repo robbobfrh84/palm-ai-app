@@ -29,7 +29,6 @@ window.onload = ()=>{
   const clientURL = window.location.origin + window.location.pathname
   if ( 
     clientURL === "https://robbobfrh84.github.io/palm-ai-app/" 
-    || clientURL === "https://colorai.farm/"
     || hash === "#prod") 
   {
     _URL = "https://gemini-api-437519.wl.r.appspot.com/"
