@@ -106,12 +106,18 @@ function get(thing, resultsObj, keep){
 
     const urlString = _URL+request.thing+"/"+request.colors
     fetch(urlString)
-      .then( res => res.json())
-      .then( data => {
+      .then( res => res.json().then(data => ({ ok: res.ok, status: res.status, data })))
+      .then(({ ok, status, data }) => {
+        if (!ok) {
+          throw new Error(data.error || `Color search failed with status ${status}`)
+        }
+        if (!data.validOutputs) {
+          throw new Error("Color search returned an unexpected response")
+        }
         console.log('Search results data:',data)
         if (data.validOutputs.length > 0) {
           _newInput = true
-          handleColors(data, request, resultsObj) 
+          handleColors(data, request, resultsObj)
         } else {
           handleError(/*html*/` 
             <br>

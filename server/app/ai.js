@@ -26,37 +26,36 @@ const generationConfig = {
   responseMimeType: "application/json",
 };
 
-const reqTextPrompt = function( thing, colors ) {
+const reqTextPrompt = async function(thing, colors) {
+  if (!API_KEY) {
+    const error = new Error("AI_API_KEY is not configured")
+    error.status = 500
+    throw error
+  }
 
-  const promptString = getPromptString( thing, colors );
+  const promptString = getPromptString(thing, colors);
+  const chatSession = model.startChat({
+    generationConfig,
+    history: [],
+  });
 
-  return new Promise(resolve => {
-    const chatSession = model.startChat({
-      generationConfig,
-      history: [],
-    });
-  
-    chatSession.sendMessage(promptString).then(result => {
-      let outputs = JSON.parse(result.response.text())
-      console.log('\n * thing, outputs:',thing, outputs)
-      if (outputs.output) {
-        outputs = outputs.output
-      } else if (outputs[thing]) {
-        outputs = outputs[thing]
-      } 
-      if (outputs) {
-        if (typeof outputs === 'string') {
-          outputs = outputs.split(',').map(item => item.trim())
-        }
-      }
-      // if (outputs.length > colors) { // * 👈 IF YOU WANT TO LIMITEED OUTPUTS
-      //   outputs = outputs.slice(0, colors);
-      // }
-      console.log(' 💅 Curated outputs:', outputs)
-      const { validOutputs, invalidOutputs } = isValidColors(outputs)
-      resolve({ outputs, invalidOutputs, validOutputs })
-    });
-  })
+  const result = await chatSession.sendMessage(promptString)
+  let outputs = JSON.parse(result.response.text())
+  console.log('\n * thing, outputs:', thing, outputs)
+  if (outputs.output) {
+    outputs = outputs.output
+  } else if (outputs[thing]) {
+    outputs = outputs[thing]
+  }
+  if (typeof outputs === 'string') {
+    outputs = outputs.split(',').map(item => item.trim())
+  }
+  if (!Array.isArray(outputs)) {
+    throw new Error("Gemini returned an unexpected response format")
+  }
+  console.log(' 💅 Curated outputs:', outputs)
+  const { validOutputs, invalidOutputs } = isValidColors(outputs)
+  return { outputs, invalidOutputs, validOutputs }
 }
   
 function isValidColors(outputs) {
